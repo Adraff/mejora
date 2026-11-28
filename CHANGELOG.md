@@ -2,6 +2,15 @@
 
 Todas las versiones del mod `/mejora`. Cada una se publica también como release en GitHub.
 
+## [1.0.1] — 2026-11-27
+
+### Instalación a prueba de todo
+- Las instrucciones para Claude ahora revisan primero qué hay disponible y prueban cuatro caminos en orden: el comando `claude`, editar la configuración de Claude Code (sin terminal), controlar la computadora y, por último, una guía manual.
+- Antes de cambiar algo, Claude pregunta "¿Quieres que lo haga por ti?" y actúa solo con un sí explícito. Informa cada paso y su resultado.
+- Pide confirmación aparte antes de instalar programas o cambiar configuraciones del sistema, y se detiene ante permisos de administrador o contraseñas.
+- Antes de editar la configuración guarda una copia de respaldo y, si algo sale mal, la restaura.
+- El mod no cambia.
+
 ## [1.0.0] — 2026-11-27
 
 Primera versión pública.
