@@ -75,7 +75,8 @@ export const register: Register = on => {
     const texto = await read($, pending)
     if (texto === null) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
-    const cerrar = () => { avisado = ''; return update($, pending, () => null) }
+    const cerrar = () => update($, pending, () => null)
+    // "Ignorar" cierra la barra pero deja `avisado` intacto: el siguiente Enter envía el texto tal cual.
     return (
       <Box>
         <Text dimColor>Mensaje largo ({palabras(texto)} palabras): mejorarlo ahorra tokens. </Text>
@@ -83,6 +84,7 @@ export const register: Register = on => {
           key="mejorar"
           label="Mejorar con /mejora"
           onPress={async () => {
+            avisado = ''
             await cerrar()
             const r = await mejorar($, texto)
             $.ui.toast(r.text.split('\n')[0] ?? '')

@@ -15,3 +15,18 @@ test('"mejora: texto" no entra a la conversación y deja el mejorado en la caja'
   expect(entro).toBe(false)
   expect(filled).toBe('Función Python que lea el Excel.')
 })
+
+test('mensaje largo: el primer Enter avisa, el segundo lo envía tal cual', async ($, on) => {
+  let enviados = 0
+  on('prompt.fill', (_, e) => ({ isFilled: true, text: e.text, cursor: 0 }))
+  on('prompt.submit', (_, e) => { enviados += 1; return { text: e.text } })
+
+  const largo = Array(130).fill('palabra').join(' ')
+  const a = await $.prompt.submit({ text: largo } as never)
+  expect(a.drop).toBeDefined()
+  expect(enviados).toBe(0)
+
+  const b = await $.prompt.submit({ text: largo } as never)
+  expect(b.drop).toBeUndefined()
+  expect(enviados).toBe(1)
+})

@@ -2,6 +2,10 @@
 
 Todas las versiones del mod `/mejora`. Cada una se publica también como release en GitHub.
 
+## [1.1.1] — 2026-11-30
+
+- Arreglo: el botón "Ignorar" del aviso de mensaje largo ahora permite enviar el mensaje con el siguiente Enter; antes volvía a avisar y no dejaba cancelar.
+
 ## [1.1.0] — 2026-11-30
 
 - Nuevo: escribe `mejora: <texto>` (o `better: <texto>`) SIN barra. El mod lo intercepta antes de que entre a la conversación: el original no se envía. Con barra (`/mejora`) Claude Code guarda tu línea completa en el historial, por eso se desaconseja.
