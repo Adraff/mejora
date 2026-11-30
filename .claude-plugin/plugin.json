@@ -1,1 +1,1 @@
-{ "name": "mejora", "version": "1.0.1", "description": "/mejora <texto>: reescribe un prompt dictado o desordenado con Haiku y lo deja en la caja para revisar y enviar" }
+{ "name": "mejora", "version": "1.1.0", "types": "./types/index.d.ts", "description": "/mejora <texto>: reescribe un prompt dictado o desordenado con Haiku y lo deja en la caja para revisar y enviar. Avisa cuando un mensaje es demasiado largo." }

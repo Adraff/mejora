@@ -3,11 +3,11 @@
 Mod para **Claude Code** que convierte un pedido dictado o escrito de corrido (con vueltas, repeticiones y correcciones) en un prompt claro, concreto y corto, **antes** de que llegue a Claude.
 
 ```
-/mejora bueno quiero que hagas eh una función que lea el csv, no, mejor que lea un excel, y que me devuelva los totales por mes pero sin contar los cancelados...
+mejora: bueno quiero que hagas eh una función que lea el csv, no, mejor que lea un excel, y que me devuelva los totales por mes pero sin contar los cancelados...
 ```
 
 1. Haiku, un modelo rápido y barato, reescribe el texto.
-2. La versión mejorada aparece **en la caja del prompt**. Tu texto original no se envía.
+2. La versión mejorada aparece **en la caja del prompt**. Tu texto original no se envía, siempre que lo escribas como `mejora: <texto>` o `better: <texto>` (sin barra). Con `/mejora` la línea completa queda en la conversación.
 3. La revisas, la ajustas si quieres y presionas Enter.
 
 Debajo ves cuántas palabras tenía y cuántas quedaron (por ejemplo, 180 → 60) y, si falta algo importante, hasta 2 sugerencias de qué aclarar. Con `/mejora deshacer` recuperas tu texto original.
@@ -100,6 +100,8 @@ Al terminar, avísale que ya puede usar `/mejora <texto>` y que `/mejora deshace
 **Formato:** los pedidos simples quedan en 1 a 3 frases. Los complejos se ordenan en *Tarea / Por qué / Límites / Terminado cuando*.
 
 **Tip con voz:** escribe `/mejora `, activa el dictado de Claude Code y habla con normalidad. El mod no puede activar la voz por sí solo.
+
+**Aviso de mensaje largo:** si escribes más de 120 palabras y presionas Enter, el mensaje no se envía: aparece una barra sobre la caja con un botón para mejorarlo. Enter otra vez lo envía igual. Así el texto largo nunca entra al historial.
 
 **Costo:** cada uso es una llamada corta a Haiku que cuenta en el consumo normal de tu plan. Tu texto original no entra en la conversación con Claude.
 

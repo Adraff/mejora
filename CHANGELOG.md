@@ -2,6 +2,13 @@
 
 Todas las versiones del mod `/mejora`. Cada una se publica también como release en GitHub.
 
+## [1.1.0] — 2026-11-30
+
+- Nuevo: escribe `mejora: <texto>` (o `better: <texto>`) SIN barra. El mod lo intercepta antes de que entre a la conversación: el original no se envía. Con barra (`/mejora`) Claude Code guarda tu línea completa en el historial, por eso se desaconseja.
+- Comando `/better` y `better: ...` en inglés; `undo` además de `deshacer`.
+- Skill `mejora` y reglas más estrictas: nunca más largo que el original, sin inventar motivos.
+- Aviso de mensaje largo: si envías más de 120 palabras, el mensaje NO entra a la conversación; aparece una barra sobre la caja con el botón "Mejorar con /mejora" (o "Ignorar"). Presionar Enter otra vez lo envía tal cual.
+
 ## [1.0.1] — 2026-11-27
 
 ### Instalación a prueba de todo

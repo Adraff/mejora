@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pedido-complejo-con-limites
+expected_outcome: |
+  Prompt estructurado: tarea (diagnosticar login lento en React), límites (no cambiar zustand, sin dependencias nuevas), terminado cuando (reportar cambios, vitest pasa).

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: conserva-negacion-y-correccion
+expected_outcome: |
+  Un prompt corto: función Python que lee el Excel C:\datos\ventas_2024.xlsx, totales por mes sin cancelados, sin modificar el archivo.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pedido-simple-no-sobreestructurar
+expected_outcome: |
+  1 a 3 frases directas pidiendo explicación simple y no técnica de git rebase; sin secciones.
