@@ -30,3 +30,17 @@ test('mensaje largo: el primer Enter avisa, el segundo lo envía tal cual', asyn
   expect(b.drop).toBeUndefined()
   expect(enviados).toBe(1)
 })
+
+test('un texto ya mejorado se envía sin volver a avisar', async ($, on) => {
+  const largo = Array(130).fill('palabra').join(' ')
+  let enviados = 0
+  on('model.complete', () => ({ value: { isAnswered: true, text: largo, usage: {} as never } }))
+  on('prompt.fill', (_, e) => ({ isFilled: true, text: e.text, cursor: 0 }))
+  on('ui.status', () => ({ value: undefined }))
+  on('prompt.submit', (_, e) => { enviados += 1; return { text: e.text } })
+
+  await $.prompt.submit({ text: 'mejora: algo' } as never) // lo mejora (sigue siendo largo)
+  const r = await $.prompt.submit({ text: largo } as never) // el usuario lo envía
+  expect(r.drop).toBeUndefined()
+  expect(enviados).toBe(1)
+})

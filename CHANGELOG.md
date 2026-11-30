@@ -2,6 +2,10 @@
 
 Todas las versiones del mod `/mejora`. Cada una se publica también como release en GitHub.
 
+## [1.1.2] — 2026-11-30
+
+- Arreglo: un texto que `/mejora` ya produjo se envía sin volver a mostrar el aviso de mensaje largo.
+
 ## [1.1.1] — 2026-11-30
 
 - Arreglo: el botón "Ignorar" del aviso de mensaje largo ahora permite enviar el mensaje con el siguiente Enter; antes volvía a avisar y no dejaba cancelar.

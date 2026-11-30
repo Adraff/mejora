@@ -27,6 +27,9 @@ const palabras = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 // El último texto original de esta sesión, para "/mejora deshacer".
 let original = ''
 
+// Textos que /mejora ya produjo: al enviarlos no se vuelve a avisar de "mensaje largo".
+const mejorados = new Set<string>()
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -58,6 +61,7 @@ export const register: Register = on => {
       return { drop: r.text }
     }
     const n = palabras(e.text)
+    if (esMio && mejorados.has(e.text.trim())) return next(e)
     if (!esMio || n <= MAX_PALABRAS || e.text.startsWith('/')) return next(e)
     // Segundo Enter con el mismo texto = "enviar igual".
     if (e.text === avisado) {
@@ -134,6 +138,7 @@ async function mejorar($: EngineInterface, args: string) {
   const sugerencias = resto.join('\n').trim()
 
   const f = await $.prompt.fill({ text: mejorado })
+  if (f.isFilled) mejorados.add(mejorado)
   const cabecera = f.isFilled
     ? `Prompt mejorado en la caja (${palabras(texto)} → ${palabras(mejorado)} palabras). Revísalo y presiona Enter.`
     : `No pude ponerlo en la caja; cópialo desde aquí:\n\n${mejorado}`
