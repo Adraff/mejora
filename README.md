@@ -1,16 +1,51 @@
-# /mejora — prompts claros a partir de dictados desordenados
+# mejora — prompts claros, sin gastar tokens de más
 
-Mod para **Claude Code** que convierte un pedido dictado o escrito de corrido (con vueltas, repeticiones y correcciones) en un prompt claro, concreto y corto, **antes** de que llegue a Claude.
+Plugin para **Claude Code** con dos piezas que se complementan:
 
-```
-mejora: bueno quiero que hagas eh una función que lea el csv, no, mejor que lea un excel, y que me devuelva los totales por mes pero sin contar los cancelados...
-```
+| Pieza | Qué es | Cuándo actúa |
+|---|---|---|
+| **El mod** (`hooks/`) | Código que se engancha a Claude Code | **Antes** de enviar: tu texto no llega a Claude |
+| **La skill** (`skills/mejora/`) | Instrucciones que Claude lee | **Después** de enviar: el mensaje ya está en la conversación |
 
-1. Haiku, un modelo rápido y barato, reescribe el texto.
-2. La versión mejorada aparece **en la caja del prompt**. Tu texto original no se envía, siempre que lo escribas como `mejora: <texto>` o `better: <texto>` (sin barra). Con `/mejora` la línea completa queda en la conversación.
-3. La revisas, la ajustas si quieres y presionas Enter.
+La idea: dictas o escribes de corrido, el plugin lo ordena y lo acorta, y tú revisas la versión limpia antes de gastar tokens en ella.
 
-Debajo ves cuántas palabras tenía y cuántas quedaron (por ejemplo, 180 → 60) y, si falta algo importante, hasta 2 sugerencias de qué aclarar. Con `/mejora deshacer` recuperas tu texto original.
+## Qué hace el mod
+
+1. **`mejora: <texto>`** o **`-mejora <texto>`** (en inglés `better:` / `-better`), **sin barra**. El mod intercepta el mensaje antes de que entre a la conversación. Haiku, un modelo rápido y barato, lo reescribe y el resultado aparece en la caja del prompt para que lo revises y envíes. El original nunca llega a Claude, así que no gasta tokens ni queda en el historial.
+2. **Botón ✨ Mejorar siempre a mano.** En cuanto hay texto en la caja (escrito, dictado o pegado) aparece **✨ Mejorar** encima; si la caja está vacía, se oculta. Pulsa el botón antes de enviar y el texto se reescribe en la misma caja.
+3. **Marca visual y deshacer.** El texto mejorado se ve en naranja de Claude con un "✨ mejorado" delante (no se envía). Sobre la caja aparece **↶ Deshacer** (y luego **↷ Rehacer**). `mejora: deshacer` sigue funcionando.
+
+> **Por qué sin barra:** si escribes `/mejora texto`, Claude Code guarda tu línea completa en la conversación antes de que el mod haga nada, así que el original se paga igual. Los comandos `/mejora` y `/better` existen solo como respaldo.
+
+## Qué hace la skill
+
+Es para cuando el mensaje largo ya llegó. Claude la usa si escribes "mejora", "ordena mi mensaje" o si tu mensaje es largo, repetitivo o parece dictado por voz. Devuelve el pedido en versión corta y fiel (conservando negaciones, rutas, números y código) y deja que confirmes que entendió bien antes de gastar tokens en el trabajo. Sus reglas: nunca más largo que el original, no inventar motivos, y preguntar solo lo que bloquea el trabajo.
+
+## Cómo sacarle el máximo provecho
+
+- **Escribe `mejora:` al empezar**, no `/mejora`. Es la única forma en que el original no se envía.
+- **Dicta sin filtro.** Activa el dictado de Claude Code y habla con normalidad; el mod limpia muletillas y correcciones. El mod no puede activar la voz por sí solo.
+- **Revisa la caja antes de Enter.** Tienes el texto limpio ahí mismo y puedes ajustarlo.
+- **Usa el botón.** Escribe o dicta y, antes de enviar, pulsa **✨ Mejorar**.
+- **Úsalo en pedidos largos o complejos.** En frases cortas y claras no gana nada: el mod las devuelve casi iguales.
+- **Si el mensaje ya se envió**, escribe "mejora" a Claude y se activa la skill.
+
+## La interfaz: cómo está hecha, cómo verla y sus límites
+
+La barra con los botones es un `ui.render` sobre el componente `AbovePrompt`, la fila que hay encima de la caja del prompt (una por plugin). Los botones son `Button` con `onPress`. El estado (el texto pendiente) vive en `$.state`, no en variables sueltas, para sobrevivir a recargas.
+
+**Cómo previsualizarla.** No hay un lienzo aparte: la interfaz se ve en la propia sesión, y se prueba sin abrirla con `claude plugin test`. El test del repo la dibuja en `terminal`, `desktop`, `vscode` y `mobile` y comprueba el texto y los dos botones (`hooks/register.test.ts`). Para verla en vivo: `claude --plugin-dir <esta carpeta>`.
+
+**Alcances.**
+- Un plugin tiene una sola fila sobre la caja; puede tener botones, texto y barras de progreso.
+- Los mismos elementos funcionan en las cuatro superficies (terminal, desktop, VS Code, móvil). En móvil y VS Code faltan elementos como `Client`, y `Input` y `Select` pueden no dibujarse; por eso la barra usa solo `Text` y `Button`.
+- Si el árbol de la interfaz no es válido, Claude Code lo omite sin romper nada.
+
+**Límites.**
+- No es una ventana emergente (pop-up): la API no la ofrece, solo la barra.
+- El mod no puede activar el dictado por voz.
+- Un mod no envía por sí solo el texto mejorado: lo deja en la caja para que tú presiones Enter.
+- Los mods están en acceso anticipado (Claude Code 2.1.330 o posterior).
 
 ---
 
@@ -21,6 +56,14 @@ Pega esto en el chat de Claude Code:
 > Instala el mod de este repositorio: https://github.com/Adraff/mejora
 
 Claude sigue las instrucciones de la sección de abajo.
+
+**Instalación manual recomendada** (desde una terminal, con alcance *user* para que funcione en todos tus proyectos):
+
+```bash
+claude plugin install mejora --marketplace Adraff/mejora
+```
+
+Responde `y` a "Add marketplace?" y elige el alcance **user**. Abre una sesión nueva de Claude Code. Para actualizar más adelante: `claude plugin update mejora@mejora`. Si usas la app de escritorio, instalarlo desde una terminal en alcance *user* basta: la sesión local de la app también lo carga. Requiere Claude Code 2.1.330 o posterior.
 
 ---
 
@@ -80,32 +123,25 @@ Explícale que tú no puedes instalarlo desde aquí y dale estos pasos, de a uno
 - **Claude Code en una terminal:** escribe `/plugin install mejora --marketplace Adraff/mejora`, responde `y` y elige el alcance **user**.
 
 ### Verificar
-Pídele al usuario que escriba `/mejora hola, quiero que eh me expliques qué hace este proyecto` y presione Enter. Si en la caja del prompt aparece el texto reescrito, está instalado. Si `/mejora` no aparece, debe abrir una sesión nueva y probar otra vez. Si sigue sin aparecer, vuelve al siguiente camino.
+Pídele al usuario que escriba `mejora: hola, quiero que eh me expliques qué hace este proyecto` (sin barra) y presione Enter. Si en la caja del prompt aparece el texto reescrito, está instalado. Si no pasa nada, debe abrir una sesión nueva y probar otra vez. Si sigue sin aparecer, vuelve al siguiente camino.
 
-Al terminar, avísale que ya puede usar `/mejora <texto>` y que `/mejora deshacer` recupera el texto original.
+Al terminar, avísale que ya puede usar `mejora: <texto>` (sin barra) y que `mejora: deshacer` recupera el texto original.
 
 ---
 
 ## Uso
 
-| Comando | Qué hace |
+| Escribes | Qué pasa |
 |---|---|
-| `/mejora <texto>` | Reescribe el texto y lo deja en la caja del prompt para revisarlo y enviarlo |
-| `/mejora deshacer` | Vuelve a poner en la caja el último texto original |
+| `mejora: <texto>` / `better: <texto>` | Reescribe y deja el resultado en la caja (el original no se envía) |
+| `mejora: deshacer` / `better: undo` | Vuelve a poner el texto original |
+| Cualquier texto en la caja | Aparece el botón **✨ Mejorar** |
+| `-mejora <texto>` / `-better <texto>` | Igual que `mejora:` |
+| `/mejora <texto>` | Respaldo; el original sí queda en la conversación |
 
 **Qué conserva siempre:** requisitos, restricciones, negaciones ("no", "nunca", "sin"), nombres, rutas, números, links y código, tal como los escribiste.
 
-**Qué elimina:** muletillas, repeticiones e idas y vueltas. Si te corriges a mitad del dictado, queda tu versión final.
-
-**Formato:** los pedidos simples quedan en 1 a 3 frases. Los complejos se ordenan en *Tarea / Por qué / Límites / Terminado cuando*.
-
-**Tip con voz:** escribe `/mejora `, activa el dictado de Claude Code y habla con normalidad. El mod no puede activar la voz por sí solo.
-
-**Aviso de mensaje largo:** si escribes más de 120 palabras y presionas Enter, el mensaje no se envía: aparece una barra sobre la caja con un botón para mejorarlo. Enter otra vez lo envía igual. Así el texto largo nunca entra al historial.
-
-**Costo:** cada uso es una llamada corta a Haiku que cuenta en el consumo normal de tu plan. Tu texto original no entra en la conversación con Claude.
-
----
+**Costo:** cada reescritura es una llamada corta a Haiku que cuenta en tu plan. El ahorro llega porque el original no entra en la conversación.
 
 ## Versiones
 

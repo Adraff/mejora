@@ -2,6 +2,22 @@
 
 Todas las versiones del mod `/mejora`. Cada una se publica también como release en GitHub.
 
+## [1.3.1] — 2026-11-30
+
+- **Botón ✨ Mejorar siempre disponible:** aparece sobre la caja del prompt en cuanto hay texto (escrito, dictado o pegado) y se oculta cuando la caja está vacía. Ya no hace falta esperar a ninguna detección.
+- Arreglo: al enviar el mensaje (o vaciar la caja) desaparecen todos los botones, también Deshacer y Rehacer.
+- Se elimina el aviso de "mensaje largo" (y los botones Mejorar/Ignorar que lo acompañaban).
+- Nuevo disparador `-mejora <texto>` (y `-better <texto>`), además de `mejora: <texto>` y `better: <texto>`.
+
+## [1.2.5] — 2026-11-30
+
+- Marca visual: el texto mejorado se ve en naranja de Claude, con un "✨ mejorado ·" delante (no forma parte del texto y no se envía). Se quita al editarlo.
+- Botón **↶ Deshacer** sobre la caja tras mejorar, y **↷ Rehacer** después de deshacer. Ya no hace falta escribir `mejora: deshacer`.
+- Arreglo: la marca no se veía porque Claude Code repone el texto bloqueado en la caja y borraba la pintura; ahora el relleno se hace un instante después.
+- Arreglo: los bloques que la app añade a tu mensaje (`<system-reminder>`, `<pasted_content>`) ya no llegan al reescritor ni aparecen en el texto mejorado, y no cuentan para el aviso de mensaje largo.
+- Arreglo: al avisar de un mensaje largo el texto podía quedar duplicado en la caja.
+- Arreglo: desde la 1.1.0 la skill `mejora` ocupaba `/mejora` y el registro de comandos fallaba al iniciar la sesión; ahora no impide el resto.
+
 ## [1.1.2] — 2026-11-30
 
 - Arreglo: un texto que `/mejora` ya produjo se envía sin volver a mostrar el aviso de mensaje largo.
